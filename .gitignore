@@ -9,5 +9,6 @@ __pycache__/
 /packs/*/*.png
 /packs/*/*.webp
 
-# The finished mod, filled in by the build
-/workshop/content/
+# The Workshop folder: the finished mod (filled in by the build), the page text and pictures and the upload scripts. Kept
+# local, since the slides show the bundled art
+/workshop/
