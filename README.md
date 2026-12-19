@@ -96,3 +96,8 @@ The built-in packs' pictures are Epic Seven and Chaos Zero Nightmare art owned b
 A build without them works, but those packs show no pictures. To include them, put them in `packs/<pack>/` (`e7`, `czn`,
 `czn_emo`, `bellona`, named as `packs/bundled.json` lists them), or point the build at a folder holding those subfolders
 with `-p:BundledArtDir=...`. A local `EmoteWheel.csproj.user`, which git ignores, is a good place to set it.
+
+## License
+
+The code is under the [MIT License](LICENSE). It doesn't cover the built-in packs' pictures, which belong to their owners
+and aren't in this repo.
