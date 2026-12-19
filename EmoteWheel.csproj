@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>EmoteWheel</AssemblyName>
+    <RootNamespace>EmoteWheel</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- Game install folder. Override with: dotnet build -p:Sts2Dir="D:\path\to\Slay the Spire 2" -->
+    <Sts2Dir Condition="'$(Sts2Dir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2</Sts2Dir>
+    <Sts2Data>$(Sts2Dir)\data_sts2_windows_x86_64</Sts2Data>
+    <!-- Set to false to build without copying into the game's mods folder. -->
+    <InstallMod Condition="'$(InstallMod)' == ''">true</InstallMod>
+    <!-- The bundled packs' pictures aren't in this repo (see README, Building). Point this at a folder holding them,
+         one subfolder per pack (e7, czn, czn_emo, bellona), and the build copies them into packs/. Left empty, the build
+         uses whatever is in packs/ already. A local EmoteWheel.csproj.user (never committed) is a good place for it. -->
+    <BundledArtDir Condition="'$(BundledArtDir)' == ''"></BundledArtDir>
+    <!-- Where the finished mod goes: the content folder of the Workshop workspace. -->
+    <StageDir Condition="'$(StageDir)' == ''">$(MSBuildProjectDirectory)\workshop\content</StageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="sts2"><HintPath>$(Sts2Data)\sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(Sts2Data)\GodotSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Sts2Data)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Bring in the bundled packs' pictures, pack text and packs into EmoteWheel.pck, then put dll + pck + manifest in
+       StageDir and the game's mods folder. -->
+  <Target Name="PackAndInstall" AfterTargets="Build">
+    <PropertyGroup>
+      <DoInstall>$(InstallMod)</DoInstall>
+      <ModInstallDir>$(Sts2Dir)\mods\EmoteWheel</ModInstallDir>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(BundledArtDir)' != ''">
+      <BundledArt Include="$(BundledArtDir)\e7\*.webp" Pack="e7" />
+      <BundledArt Include="$(BundledArtDir)\czn\*.webp" Pack="czn" />
+      <BundledArt Include="$(BundledArtDir)\czn_emo\*.webp" Pack="czn_emo" />
+      <BundledArt Include="$(BundledArtDir)\bellona\*.png" Pack="bellona" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BundledArt)" DestinationFiles="@(BundledArt->'$(MSBuildProjectDirectory)\packs\%(Pack)\%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <ArtFound Include="$(MSBuildProjectDirectory)\packs\*\*.webp;$(MSBuildProjectDirectory)\packs\*\*.png" />
+    </ItemGroup>
+    <Warning Condition="'@(ArtFound)' == ''" Text="No bundled emote pictures in packs/: this build runs, but the bundled packs show no pictures. See README, Building." />
+    <!-- Never install under a running game: the dll is locked, and a pck replaced under the game reads as garbage. -->
+    <Exec Condition="'$(DoInstall)' == 'true'" Command="tasklist /FI &quot;IMAGENAME eq SlayTheSpire2.exe&quot; /NH" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="RunningGames" />
+    </Exec>
+    <PropertyGroup Condition="$(RunningGames.Contains('SlayTheSpire2.exe'))">
+      <DoInstall>false</DoInstall>
+      <GameRunning>true</GameRunning>
+    </PropertyGroup>
+    <Warning Condition="'$(GameRunning)' == 'true'" Text="Slay the Spire 2 is running, so this build wasn't installed. Close the game and build again to install." />
+    <MakeDir Directories="$(StageDir)" />
+    <Exec Command="python -I &quot;$(MSBuildProjectDirectory)\tools\build_pck.py&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(StageDir)\EmoteWheel.pck&quot;" />
+    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\EmoteWheel.json" DestinationFolder="$(StageDir)" />
+    <MakeDir Directories="$(ModInstallDir)" Condition="'$(DoInstall)' == 'true'" />
+    <Copy SourceFiles="$(StageDir)\EmoteWheel.dll;$(StageDir)\EmoteWheel.pck;$(StageDir)\EmoteWheel.json" DestinationFolder="$(ModInstallDir)" Condition="'$(DoInstall)' == 'true'" />
+    <Message Importance="high" Text="Mod built in $(StageDir)" />
+    <Message Importance="high" Text="Installed to $(ModInstallDir)" Condition="'$(DoInstall)' == 'true'" />
+  </Target>
+
+</Project>

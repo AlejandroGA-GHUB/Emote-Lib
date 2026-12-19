@@ -1,0 +1,12 @@
+{
+  "id": "EmoteWheel",
+  "name": "EmoteLib",
+  "author": "Texin",
+  "description": "Every emote on one co-op reaction wheel. EmoteLib puts the game's reactions, 158 built-in Epic Seven and Chaos Zero Nightmare emotes and the emotes your other mods bring on one wheel, with a page for each mod. Rebind the wheel's key, bind keys to single emotes, build your own wheels and switch packs on, off or mute them in Settings. Works in co-op and singleplayer, on every screen. Friends need EmoteLib to see custom emotes, and the game's own reactions work with anyone.",
+  "version": "0.1.0",
+  "min_game_version": "0.111.1",
+  "has_pck": true,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": false
+}

@@ -1,0 +1,13 @@
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+__pycache__/
+
+# The bundled packs' pictures are Epic Seven and Chaos Zero Nightmare art owned by Smilegate: never committed
+/packs/*/*.png
+/packs/*/*.webp
+
+# The finished mod, filled in by the build
+/workshop/content/
